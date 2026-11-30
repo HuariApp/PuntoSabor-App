@@ -1,3 +1,4 @@
+
 package com.example.huariquehub_mobile.ui.screens.owner
 
 import androidx.compose.runtime.getValue
@@ -15,7 +16,7 @@ class CreateEditHuariqueViewModel : ViewModel() {
 
     private val repo = HuariqueRepository()
 
-    // Respaldo nombre → id alineado con las categorías sembradas en el backend.
+    // Categorias de respaldo del backend.
     private val fallbackCategories = linkedMapOf(
         "Pollo" to 1, "Marina" to 2, "Criolla" to 3, "Chifa" to 4,
         "Postres" to 5, "Menú" to 6, "Café" to 7, "Parrillas" to 8
@@ -39,7 +40,9 @@ class CreateEditHuariqueViewModel : ViewModel() {
         initialized = true
         viewModelScope.launch {
             runCatching { repo.getCategories() }.onSuccess { cats ->
-                if (cats.isNotEmpty()) categoryIds = cats.associate { it.name to it.id }
+                if (cats.isNotEmpty()) {
+                    categoryIds = cats.associate { it.name to it.id }
+                }
             }
             if (id != null) {
                 runCatching { repo.getHuarique(id) }
@@ -67,11 +70,32 @@ class CreateEditHuariqueViewModel : ViewModel() {
         imageMime: String?,
         onDone: () -> Unit
     ) {
+        if (isSaving) return
+
+        // Validar los datos antes de realizar peticiones al backend.
+        error = HuariqueValidator.validate(
+            name = name,
+            category = category,
+            district = district,
+            price = priceText,
+            phone = phone,
+            openAt = openAt,
+            closeAt = closeAt,
+            delivery = delivery,
+            takeaway = takeaway,
+            dineIn = dineIn
+        )
+
+        if (error != null) return
+
+        isSaving = true
+
         viewModelScope.launch {
-            isSaving = true
             error = null
+
             val price = priceText.replace(",", ".").toDoubleOrNull() ?: 0.0
             val categoryId = categoryIds[category] ?: fallbackCategories[category] ?: 0
+
             runCatching {
                 val huariqueId = if (id == null) {
                     val created = repo.createHuarique(
@@ -110,12 +134,21 @@ class CreateEditHuariqueViewModel : ViewModel() {
                     repo.updateHuarique(id, patch)
                     id
                 }
-                // Sube la foto solo si el dueño eligió una nueva.
+
+                // Subir la imagen solamente si se selecciono una nueva.
                 if (imageBytes != null) {
-                    repo.uploadHuariqueImage(huariqueId, imageBytes, imageMime ?: "image/jpeg")
+                    repo.uploadHuariqueImage(
+                        huariqueId,
+                        imageBytes,
+                        imageMime ?: "image/jpeg"
+                    )
                 }
-            }.onSuccess { onDone() }
-                .onFailure { error = it.toUserMessage() }
+            }.onSuccess {
+                onDone()
+            }.onFailure {
+                error = it.toUserMessage()
+            }
+
             isSaving = false
         }
     }

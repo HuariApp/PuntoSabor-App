@@ -321,34 +321,22 @@ fun CreateEditHuariqueScreen(
             // Botón guardar
             Button(
                 onClick = {
-                    when {
-    			name.isBlank() -> validationError = "El nombre es obligatorio."
-    			category.isBlank() -> validationError = "Selecciona una categoría."
-    			district.isBlank() -> validationError = "El distrito es obligatorio."
+                    validationError = HuariqueValidator.validate(
+    name = name,
+    category = category,
+    district = district,
+    price = price,
+    phone = phone,
+    openAt = openAt,
+    closeAt = closeAt,
+    delivery = delivery,
+    takeaway = takeaway,
+    dineIn = dineIn
+).orEmpty()
 
-    			price.isNotBlank() &&
-       			 price.replace(",", ".").toDoubleOrNull()?.let {
-            		!it.isFinite() || it < 0
-        		} != false ->
-        		validationError = "Ingresa un precio válido mayor o igual a cero."
-
-    			phone.isNotBlank() &&
-        		!phone.replace(" ", "").replace("-", "")
-            			.matches(Regex("\\+?[0-9]{7,15}")) ->
-        		validationError = "Ingresa un número de teléfono válido."
-
-    			openAt.isNotBlank() &&
-        		!openAt.matches(Regex("([01][0-9]|2[0-3]):[0-5][0-9]")) ->
-        		validationError = "Ingresa una hora de apertura válida (HH:mm)."
-
-    			closeAt.isNotBlank() &&
-        		!closeAt.matches(Regex("([01][0-9]|2[0-3]):[0-5][0-9]")) ->
-       			validationError = "Ingresa una hora de cierre válida (HH:mm)."
-
-    			!delivery && !takeaway && !dineIn ->
-        		validationError = "Selecciona al menos un servicio disponible."
-
-    			else -> {
+when {
+    validationError.isNotEmpty() -> Unit
+    else -> {
                             validationError = ""
                             viewModel.save(
                                 id = huariqueId,
