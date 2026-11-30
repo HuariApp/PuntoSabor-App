@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
  */
 object ApiClient {
 
-    const val BASE_URL = "https://huariquehub-backend.up.railway.app/"
+    const val BASE_URL = "https://puntosabor-backend-production-89109c42.up.railway.app/"
 
     private val moshi: Moshi = Moshi.Builder()
         .add(KotlinJsonAdapterFactory())

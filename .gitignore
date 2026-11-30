@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Java crash logs
+hs_err_pid*.log

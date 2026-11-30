@@ -321,11 +321,22 @@ fun CreateEditHuariqueScreen(
             // Botón guardar
             Button(
                 onClick = {
-                    when {
-                        name.isBlank() -> validationError = "El nombre es obligatorio."
-                        category.isBlank() -> validationError = "Selecciona una categoría."
-                        district.isBlank() -> validationError = "El distrito es obligatorio."
-                        else -> {
+                    validationError = HuariqueValidator.validate(
+    name = name,
+    category = category,
+    district = district,
+    price = price,
+    phone = phone,
+    openAt = openAt,
+    closeAt = closeAt,
+    delivery = delivery,
+    takeaway = takeaway,
+    dineIn = dineIn
+).orEmpty()
+
+when {
+    validationError.isNotEmpty() -> Unit
+    else -> {
                             validationError = ""
                             viewModel.save(
                                 id = huariqueId,
